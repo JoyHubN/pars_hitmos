@@ -1,116 +1,87 @@
+import time
+
 from bs4 import BeautifulSoup
 
 from urllib.parse import urljoin
 
-from parse_hitmos.tools.headers import get_headers
-from parse_hitmos.excepts import CountTracksErr, RedirectErr
-from parse_hitmos.tools.base_session import BaseSessionHandlerRating
-from parse_hitmos.tools.retry_func import safe_get, safe_head
-from parse_hitmos.tools.replace_symbol import replace_symbol_in_title
+from parse_hitmos.Classes.tracks import TracksList, Track
+from parse_hitmos.Tools.headers import get_headers
+from parse_hitmos.Classes.excepts import CountTracksErr
+from parse_hitmos.Tools.base_session import BaseSessionHandlerRating
+from parse_hitmos.Tools.retry_func import safe_get
+from parse_hitmos.Tools.replace_symbol import replace_symbol_in_title
 
 
 class RatingCount(BaseSessionHandlerRating):
-    '''
-    Класс для получения списка рейтинговых треков.\n
-    :param count: число от 1 до 48 - количество треков\n
-    :param get_redirect_url: True-получить прямую ссылку на скачивание трека\n
-    :type count: int\n
-    :type get_redirect_url: bool
+    """Получение заданного количества рейтинговых треков.
 
-    .. note:: Установка get_redirect_url=True может значительно увеличить время выполнения.\n
-    Методы:\n
-        - get_author -> list[str]: автор трека
-        - get_title -> list[str]: название трека
-        - get_url_down -> list[str]: ссылка на скачивание трека
-        - direct_download_link -> list[str]: прямая ссылка на скачивание трека
-        - get_duration -> list[str]: длительность трека
-        - get_picture_url -> list[str]: ссылка на обложку трека
-        - get_url_track -> list[str]: ссылка на трек
-    '''
+    При создании объекта выполняются запросы к сайту и сбор данных.
+    Если на странице меньше треков, чем запрошено, возвращаются доступные.
 
-    def __init__(self, count_tracks, get_redirect_url=False):
-        if not isinstance(count_tracks, int): raise CountTracksErr
-        if not isinstance(get_redirect_url, bool): raise RedirectErr
+    Args:
+        count_tracks (int): Максимальное количество треков, от 1 до 48.
+
+    Attributes:
+        get (TracksList): Список найденных объектов Track с информацией
+            о времени загрузки сайта и обработки данных.
+        count_tracks (int): Фактическое количество полученных треков
+            после завершения сбора данных.
+
+    Raises:
+        CountTracksErr: Если количество треков не является целым числом
+            или меньше 1.
+        ValueError: Если запрошено больше 48 треков.
+    """
+
+
+    def __init__(self, count_tracks):
+        if (not isinstance(count_tracks, int)) or (count_tracks <= 0): raise CountTracksErr
 
         self.count_tracks = count_tracks
-        self.get_redirect_url = get_redirect_url
 
         super().__init__()
         
-        self.count_selection
+        self.__count_selection
     
     @property
-    def count_selection(self) -> dict[str, list[dict[str, None | str]]]:
+    def __count_selection(self) -> dict[str, list[dict[str, None | str]]]:
         
         if self.count_tracks > 48: 
             raise ValueError('Only <= 48')
         
         else:
+            __start = time.time()
             __headers = get_headers()
-            request = safe_get(self, self.song_rated, headers=__headers)
-            _soup = BeautifulSoup(request.text, 'html.parser')
+            __request = safe_get(self, self._song_rated, headers=__headers)
+            __soup = BeautifulSoup(__request.text, 'html.parser')
 
-            _track_titles = [i.text.strip() for i in _soup.find_all("div", class_="track__title")]
-            _track_artists = [i.text.strip() for i in _soup.find_all("div", class_="track__desc")]
-            _track_duration = [i.text.strip() for i in _soup.find_all("div", class_="track__fulltime")]
-            _track_pictures = [f"{i.get('style')[23:-3]}" for i in _soup.find_all("div", class_="track__img")]
-            _track_urls_dow = [i.get('href') for i in _soup.find_all('a', class_='track__download-btn')]
-            _track_url = [f"{self.base_url[:-1]}{tra_url.get('href')}" for tra_url in _soup.find_all('a', class_='track__info-l')]
+            __track_titles = [i.text.strip() for i in __soup.find_all("div", class_="track__title")]
+            __track_artists = [i.text.strip() for i in __soup.find_all("div", class_="track__desc")]
+            __track_duration = [i.text.strip() for i in __soup.find_all("div", class_="track__fulltime")]
+            __track_pictures = [f"{i.get('style')[23:-3]}" for i in __soup.find_all("div", class_="track__img")]
+            __track_urls_dow = [i.get('href') for i in __soup.find_all('a', class_='track__download-btn')]
+            __track_url = [f"{self._base_url[:-1]}{tra_url.get('href')}" for tra_url in __soup.find_all('a', class_='track__info-l')]
 
-            _items = []
 
-            for idx in range(self.count_tracks if len(_track_titles) > self.count_tracks else len(_track_titles)):
-                if self.get_redirect_url and len(_track_urls_dow[idx]) > 0:
-                    direct_download_link = safe_head(self, urljoin(self.base_url, _track_urls_dow[idx]), headers=__headers, allow_redirects=True, timeout=5).url   
-                else: direct_download_link = None
-                item = {
-                    'author': _track_artists[idx],
-                    'title': replace_symbol_in_title(_track_titles[idx]),
-                    'url_down': urljoin(self.base_url, _track_urls_dow[idx]),
-                    'direct_download_link': direct_download_link,
-                    'duration_track': _track_duration[idx],
-                    'picture_url': _track_pictures[idx],
-                    'url_track': _track_url[idx]
-                }
-                _items.append(item)
+            for idx in range(0, len(__track_titles)):
+                self.tracks_list.append(
+                    Track(
+                        author=__track_artists[idx],
+                        title=replace_symbol_in_title(__track_titles[idx]),
+                        duration=__track_duration[idx],
+                        picture_url=__track_pictures[idx],
+                        track_url=__track_url[idx],
+                        download_url=urljoin(self._base_url, __track_urls_dow[idx])
+                    )
+                )
+                
+            __end = time.time()
+            self.tracks_list.time_parsing = f'{__end-__start:.4}c'
+            self.count_tracks = len(self.tracks_list)
 
-            self.session.close()
-            self.data = {"items": _items}
-            return self.data
+            self._session.close()
         
+  
     @property
-    def get_author(self) -> list[str]:
-        return [item['author'] for item in self.data['items']]    
+    def get(self) -> TracksList: return self.tracks_list
     
-    @property
-    def get_title(self) -> list[str]:
-        return [item['title'] for item in self.data['items']]
-    
-    @property
-    def get_url_down(self) -> list[str]:
-        return [item['url_down'] for item in self.data['items']]
-
-    @property
-    def direct_download_link(self) -> list[None | str]:
-        return [item['direct_download_link'] for item in self.data['items']]
-
-    @property
-    def get_duration(self) -> list[str]:
-        return [item['duration_track'] for item in self.data['items']]
-    
-    @property
-    def get_picture_url(self) -> list[str]:
-        return [item['picture_url'] for item in self.data['items']]
-    
-    @property
-    def get_url_track(self) -> list[str]:
-        return [item['url_track'] for item in self.data['items']]            
-
-    @property
-    def get_all(self): return self.data
-    
-    @property
-    def get_author_title(self) -> list[str]:
-        __author = self.get_author
-        __title = self.get_title
-        return [f'{__author[i]} - {__title[i]}' for i in range(self.count_tracks)]

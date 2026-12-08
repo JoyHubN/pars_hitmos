@@ -36,7 +36,7 @@ class MusicName(Exception):
 class AmountErr(Exception):   
     
     def __init__(self):    
-        self.err = 'The amount should only be int'
+        self.err = 'The amount should only be int ( >0 )'
     
     def __str__(self):
         return self.err
@@ -44,7 +44,7 @@ class AmountErr(Exception):
 class PageCount(Exception):   
     
     def __init__(self):    
-        self.err = 'Page count only int'
+        self.err = 'Page count only int ( >0 )'
     
     def __str__(self):
         return self.err
@@ -53,15 +53,7 @@ class PageCount(Exception):
 class CountTracksErr(Exception):   
     
     def __init__(self):    
-        self.err = 'The count tracks should only be int'
-    
-    def __str__(self):
-        return self.err
-
-class RedirectErr(Exception):   
-    
-    def __init__(self):    
-        self.err = 'Accepts only the bool type'
+        self.err = 'The count tracks should only be int ( >0 )'
     
     def __str__(self):
         return self.err
