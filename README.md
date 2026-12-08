@@ -20,9 +20,9 @@
 
 ## Что можно получить
 
-- Рейтинговые треки: от 1 до 48 — [RatingCount](parse_hitmos/rating_tracks_count.py:26).
-- Рейтинг за первые несколько страниц: от 1 до 11 страниц — [RatingPage](parse_hitmos/rating_tracks_page.py:23).
-- Поиск по названию или исполнителю: до 48 треков за один вызов — [EnteredTrack](parse_hitmos/entered_tracks.py:26).
+- Рейтинговые треки: от 1 до 48 — [RatingCount](parse_hitmos/rating_tracks_count.py).
+- Рейтинг за первые несколько страниц: от 1 до 11 страниц — [RatingPage](parse_hitmos/rating_tracks_page.py).
+- Поиск по названию или исполнителю: до 48 треков за один вызов — [EnteredTrack](parse_hitmos/entered_tracks.py).
 
 Количество найденных треков зависит от ответа сайта. При выборе страниц собираются все найденные на них треки; строго 48 элементов на каждой странице не гарантируется.
 
@@ -30,7 +30,7 @@
 
 ### Поиск
 
-Создайте [EnteredTrack](parse_hitmos/entered_tracks.py:26), передав строку с названием песни или исполнителем и нужное количество треков. Например: запрос «linkin park», количество 10.
+Создайте [EnteredTrack](parse_hitmos/entered_tracks.py), передав строку с названием песни или исполнителем и нужное количество треков. Например: запрос «linkin park», количество 10.
 
 ```python
 from parse_hitmos import EnteredTrack
@@ -43,7 +43,7 @@ for track in result.get:
 
 ### Рейтинг по количеству
 
-Создайте [RatingCount](parse_hitmos/rating_tracks_count.py:26), передав нужное количество треков. Например: 10.
+Создайте [RatingCount](parse_hitmos/rating_tracks_count.py), передав нужное количество треков. Например: 10.
 
 ```python
 from parse_hitmos import RatingCount
@@ -56,7 +56,7 @@ for track in result.get:
 
 ### Рейтинг по страницам
 
-Создайте [RatingPage](parse_hitmos/rating_tracks_page.py:23), передав количество страниц. Например: 11 означает сбор первых одиннадцати страниц, а не только одиннадцатой.
+Создайте [RatingPage](parse_hitmos/rating_tracks_page.py), передав количество страниц. Например: 11 означает сбор первых одиннадцати страниц, а не только одиннадцатой.
 
 ```python
 from parse_hitmos import RatingPage
@@ -70,7 +70,7 @@ for track in result.get:
 
 ### Получение результата
 
-После создания объекта прочитайте свойство **[get](parse_hitmos/entered_tracks.py:78)**. Оно возвращает [TracksList](parse_hitmos/Classes/tracks.py:15) — список объектов треков. Его можно перебирать обычным циклом и читать поля каждого элемента.
+После создания объекта прочитайте свойство **[get](parse_hitmos/entered_tracks.py#L93)**. Оно возвращает [TracksList](parse_hitmos/Classes/tracks.py#L15) — список объектов треков. Его можно перебирать обычным циклом и читать поля каждого элемента.
 
 ```python
 from parse_hitmos import EnteredTrack
@@ -94,11 +94,9 @@ for track in tracks:
 
 Каждый пример можно запускать отдельно из корня проекта в окружении с установленными зависимостями. При запуске выполняются реальные запросы к сайту, поэтому нужен интернет.
 
-Рабочий пример поиска с выводом всех полей: [test3.py](test3.py:4).
-
 ## Данные трека
 
-Каждый элемент результата — объект [Track](parse_hitmos/Classes/tracks.py:6).
+Каждый элемент результата — объект [Track](parse_hitmos/Classes/tracks.py#L6).
 
 | Поле | Что содержит |
 |---|---|
@@ -109,7 +107,7 @@ for track in tracks:
 | [track_url](parse_hitmos/Classes/tracks.py:11) | Страница трека |
 | [download_url](parse_hitmos/Classes/tracks.py:12) | Ссылка скачивания, полученная со страницы |
 
-У списка также доступны [time_load_main_url](parse_hitmos/Classes/tracks.py:23) — время открытия сайта и [time_parsing](parse_hitmos/Classes/tracks.py:24) — время запроса и обработки данных. Значения записаны строками с обозначением секунд.
+У списка также доступны [time_load_main_url](parse_hitmos/Classes/tracks.py#L23) — время открытия сайта и [time_parsing](parse_hitmos/Classes/tracks.py#L24) — время запроса и обработки данных. Значения записаны строками с обозначением секунд.
 
 В локальной версии удалены старые отдельные свойства для получения авторов, названий и ссылок, а также дополнительный флаг разрешения прямых ссылок. Ссылка скачивания из результата не означает, что программа отдельно проверила загрузку аудиофайла.
 
@@ -117,8 +115,8 @@ for track in tracks:
 
 | Операция | Повторов | Минимум | Среднее | Максимум |
 |---|---:|---:|---:|---:|
-| [RatingPage](parse_hitmos/rating_tracks_page.py:23): первые 11 страниц | 5 | 3,299 с | 3,589 с | 3,759 с |
-| [RatingCount](parse_hitmos/rating_tracks_count.py:26): 48 треков | 5 | 0,537 с | 0,627 с | 0,716 с |
-| [EnteredTrack](parse_hitmos/entered_tracks.py:26): «linkin park», до 48 треков | 5 | 0,706 с | 0,863 с | 1,329 с |
+| [RatingPage](parse_hitmos/rating_tracks_page.py): первые 11 страниц | 5 | 3,299 с | 3,589 с | 3,759 с |
+| [RatingCount](parse_hitmos/rating_tracks_count.py): 48 треков | 5 | 0,537 с | 0,627 с | 0,716 с |
+| [EnteredTrack](parse_hitmos/entered_tracks.py): «linkin park», до 48 треков | 5 | 0,706 с | 0,863 с | 1,329 с |
 
 Старые таблицы для получения прямых ссылок удалены: соответствующего режима в локальной версии больше нет. Для других количеств треков и страниц время здесь не приводится, поскольку текущий тест их не измеряет.
