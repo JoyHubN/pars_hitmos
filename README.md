@@ -100,12 +100,12 @@ for track in tracks:
 
 | Поле | Что содержит |
 |---|---|
-| [author](parse_hitmos/Classes/tracks.py:7) | Исполнитель |
-| [title](parse_hitmos/Classes/tracks.py:8) | Название |
-| [duration](parse_hitmos/Classes/tracks.py:9) | Длительность |
-| [picture_url](parse_hitmos/Classes/tracks.py:10) | Ссылка на обложку |
-| [track_url](parse_hitmos/Classes/tracks.py:11) | Страница трека |
-| [download_url](parse_hitmos/Classes/tracks.py:12) | Ссылка скачивания, полученная со страницы |
+| [author](parse_hitmos/Classes/tracks.py#L7) | Исполнитель |
+| [title](parse_hitmos/Classes/tracks.py#L8) | Название |
+| [duration](parse_hitmos/Classes/tracks.py#L9) | Длительность |
+| [picture_url](parse_hitmos/Classes/tracks.py#L10) | Ссылка на обложку |
+| [track_url](parse_hitmos/Classes/tracks.py#L11) | Страница трека |
+| [download_url](parse_hitmos/Classes/tracks.py#L12) | Ссылка скачивания, полученная со страницы |
 
 У списка также доступны [time_load_main_url](parse_hitmos/Classes/tracks.py#L23) — время открытия сайта и [time_parsing](parse_hitmos/Classes/tracks.py#L24) — время запроса и обработки данных. Значения записаны строками с обозначением секунд.
 
